@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>QuickNote — Voice & Text Cards</title>
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -19,13 +19,13 @@
                         sans: ['Inter', 'sans-serif'],
                     },
                     animation: {
-                        'card-in': 'cardIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-                        'card-out': 'cardOut 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'card-in': 'cardIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'card-out': 'cardOut 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards',
                         'pulse-ring': 'pulseRing 1.5s cubic-bezier(0.24, 0, 0.38, 1) infinite',
                     },
                     keyframes: {
                         cardIn: {
-                            '0%': { opacity: '0', transform: 'translateY(16px) scale(0.98)' },
+                            '0%': { opacity: '0', transform: 'translateY(10px) scale(0.98)' },
                             '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
                         },
                         cardOut: {
@@ -42,663 +42,805 @@
             }
         }
     </script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+    <style>
+        html, body {
+            overscroll-behavior-y: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .body h1 { font-size: 1.35em; font-weight: 700; }
+        .body h2 { font-size: 1.18em; font-weight: 700; }
+        .body h3 { font-weight: 600; }
+        .body p, .body ul, .body ol, .body pre, .body table, .body blockquote, .body h1, .body h2, .body h3 { margin: .4em 0; }
+        .body ul { list-style: disc; padding-left: 1.4em; }
+        .body ol { list-style: decimal; padding-left: 1.4em; }
+        .body a { color: #4f46e5; text-decoration: underline; }
+        .body blockquote { border-left: 3px solid #c7d2fe; padding-left: .8em; }
+        .body pre { background: #f1f5f9; border-radius: 8px; padding: 10px; overflow-x: auto; }
+        .body code { font-size: .9em; }
+        .body td, .body th { border: 1px solid #cbd5e1; padding: 4px 8px; }
+        .body iframe { width: 100%; height: 200px; border: 0; }
+        .math-block { overflow-x: auto; overflow-y: hidden; }
+    </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans antialiased h-screen flex flex-col overflow-hidden selection:bg-indigo-100 selection:text-indigo-900">
+<body class="bg-slate-50 text-slate-800 font-sans antialiased h-[100dvh] flex flex-col overflow-hidden selection:bg-indigo-100 selection:text-indigo-900">
 
     <!-- Top Header -->
-    <header class="bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-20 shrink-0">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-200">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <header class="pt-[env(safe-area-inset-top)] bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-20 shrink-0">
+        <div class="max-w-3xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shadow-indigo-200 shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12 20h9"/>
                         <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
                     </svg>
                 </div>
-                <div>
-                    <h1 class="text-base sm:text-lg font-semibold text-slate-900 leading-tight">QuickNote</h1>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-semibold text-slate-900 leading-tight truncate">QuickNote</h1>
                     <p class="text-xs text-slate-500 hidden sm:block">Instant voice & text cards saved locally</p>
                 </div>
             </div>
 
-            <!-- Status & Counter -->
-            <div class="flex items-center gap-3">
-                <span id="db-status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    <span id="db-status-text">Synced</span>
+            <!-- Status, Counter & Export -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <span id="db-status" class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                    <span id="db-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span id="db-status-text">Ready</span>
                 </span>
-                <span id="card-counter" class="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+                <span id="card-counter" class="text-[11px] sm:text-xs font-medium text-slate-600 bg-slate-100 px-2 sm:px-2.5 py-1 rounded-full">
                     0 cards
                 </span>
+
+                <!-- Export Menu Wrapper -->
+                <div class="relative">
+                    <button type="button" id="export-btn" title="Export notes" aria-label="Export notes" aria-expanded="false" class="h-8 px-2.5 rounded-full bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 active:scale-95 transition-all text-[11px] sm:text-xs font-medium inline-flex items-center gap-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" x2="12" y1="15" y2="3"/>
+                        </svg>
+                        <span>Export</span>
+                    </button>
+
+                    <!-- Dropdown -->
+                    <div id="export-menu" class="hidden absolute right-0 mt-1.5 w-44 bg-white rounded-xl shadow-lg border border-slate-200/90 py-1 z-40 text-xs font-medium text-slate-700">
+                        <button type="button" id="export-json" class="w-full text-left px-3.5 py-2.5 hover:bg-indigo-50 hover:text-indigo-600 flex items-center justify-between">
+                            <span>Export JSON</span>
+                            <span class="text-[10px] text-slate-400">.json</span>
+                        </button>
+                        <button type="button" id="export-md" class="w-full text-left px-3.5 py-2.5 hover:bg-indigo-50 hover:text-indigo-600 flex items-center justify-between border-t border-slate-100">
+                            <span>Export Markdown</span>
+                            <span class="text-[10px] text-slate-400">.md</span>
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
 
-    <!-- Toast / Notification Banner (Replaces alert()) -->
-    <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-md px-4"></div>
+    <!-- Toast / Notification Banner -->
+    <div id="toast-container" class="fixed top-[calc(3.75rem+env(safe-area-inset-top))] left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-md px-4"></div>
 
     <!-- Main Scrollable Display Area -->
-    <main id="main-scroll-area" class="flex-1 overflow-y-auto scroll-smooth">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 pt-6 pb-36">
+    <main id="main-scroll-area" class="flex-1 overflow-y-auto overscroll-contain scroll-smooth">
+        <div class="max-w-3xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6 pb-4">
             
             <!-- Empty State Placeholder -->
-            <div id="empty-state" class="hidden flex-col items-center justify-center text-center py-20 px-4">
-                <div class="w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-500 flex items-center justify-center mb-4 border border-indigo-100 shadow-sm">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <div id="empty-state" class="hidden flex-col items-center justify-center text-center py-16 sm:py-20 px-4">
+                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-indigo-50 text-indigo-500 flex items-center justify-center mb-4 border border-indigo-100 shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <rect width="18" height="18" x="3" y="3" rx="3"/>
                         <path d="M8 12h8"/>
                         <path d="M12 8v8"/>
                     </svg>
                 </div>
-                <h2 class="text-lg font-semibold text-slate-800 mb-1">No cards yet</h2>
-                <p class="text-sm text-slate-500 max-w-sm leading-relaxed">
-                    Type a note below or tap the microphone button to dictate your thoughts. Every card is automatically saved in your browser's IndexedDB.
+                <h2 class="text-base sm:text-lg font-semibold text-slate-800 mb-1">No cards yet</h2>
+                <p class="text-xs sm:text-sm text-slate-500 max-w-xs sm:max-w-sm leading-relaxed">
+                    Type a note below or tap the mic to dictate. Every card appears immediately and saves in the background.
                 </p>
             </div>
 
             <!-- Cards Container -->
-            <div id="cards-list" class="flex flex-col gap-3.5">
-                <!-- Cards will be dynamically injected here -->
-            </div>
+            <div id="cards-list" class="flex flex-col gap-3"></div>
 
         </div>
     </main>
 
-    <!-- Fixed Bottom Input Bar -->
-    <footer class="fixed bottom-0 inset-x-0 z-30 bg-gradient-to-t from-slate-50 via-slate-50/95 to-transparent pt-4 pb-4 sm:pb-6 px-4 sm:px-6">
+    <!-- Bottom Mobile-First Composer -->
+    <footer id="bottom-input-footer" class="shrink-0 z-30 bg-slate-50/95 backdrop-blur-md border-t border-slate-200/70 pt-2 sm:pt-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:pb-5 px-2.5 sm:px-6">
         <div class="max-w-3xl mx-auto">
             
             <!-- Live Voice Status Pill -->
-            <div id="voice-indicator" class="hidden mb-2.5 flex items-center justify-between bg-red-50 border border-red-200 text-red-700 px-3.5 py-2 rounded-xl text-xs font-medium shadow-sm">
-                <div class="flex items-center gap-2">
-                    <span class="relative flex h-2.5 w-2.5">
+            <div id="voice-indicator" class="hidden mb-2 flex items-center justify-between bg-red-50 border border-red-200 text-red-700 px-3.5 py-2 rounded-xl text-xs font-medium shadow-sm">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="relative flex h-2.5 w-2.5 shrink-0">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-600"></span>
                     </span>
-                    <span id="voice-status-label">Listening... Speak into your microphone</span>
+                    <span id="voice-status-label" class="truncate">Listening... Speak now</span>
                 </div>
-                <button type="button" id="stop-voice-link" class="underline hover:text-red-900 font-semibold ml-3">
+                <button type="button" id="stop-voice-link" class="underline hover:text-red-900 font-semibold ml-3 shrink-0 py-0.5 px-1">
                     Stop
                 </button>
             </div>
 
+            <!-- Live Markdown / KaTeX Preview -->
+            <div id="preview" class="body hidden mb-2 max-h-[26dvh] overflow-y-auto bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm text-sm"></div>
+
             <!-- Input Container -->
-            <div class="bg-white rounded-3xl shadow-lg shadow-slate-200/70 border border-slate-200/90 focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/10 transition-all duration-200 p-2 flex items-end gap-2">
+            <div class="bg-white rounded-2xl sm:rounded-3xl shadow-md shadow-slate-200/70 border border-slate-200/90 focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/10 transition-all duration-200 p-2 sm:p-2.5 flex flex-col sm:flex-row sm:items-end gap-1.5 sm:gap-2">
                 
-                <!-- Multi-line Textarea -->
+                <!-- Auto-sizing Bounded Textarea -->
                 <textarea 
                     id="note-input" 
                     rows="1" 
-                    placeholder="write a note" 
-                    class="flex-1 max-h-80 min-h-[44px] py-2.5 px-3 bg-transparent text-slate-800 placeholder-slate-400 text-sm sm:text-base resize-none focus:outline-none leading-relaxed"
+                    placeholder="Write a note or tap mic..." 
+                    class="w-full sm:flex-1 min-w-0 max-h-[28dvh] overflow-y-auto py-1.5 px-2.5 sm:px-3.5 bg-transparent text-slate-800 placeholder-slate-400 text-[16px] resize-none focus:outline-none leading-relaxed"
                     aria-label="Note text input"
                 ></textarea>
 
-                <!-- Action Buttons Wrapper -->
-                <div class="flex items-center gap-1.5 pb-0.5 shrink-0">
+                <!-- Action Buttons Bar -->
+                <div class="flex items-center justify-between sm:justify-end gap-1.5 pt-1 sm:pt-0 border-t border-slate-100 sm:border-t-0 shrink-0">
+                    <span class="text-[11px] text-slate-400 pl-2 sm:hidden select-none">Markdown & LaTeX</span>
                     
-                    <!-- Voice Input Button -->
-                    <button 
-                        type="button" 
-                        id="voice-btn" 
-                        title="Voice Input"
-                        aria-label="Toggle voice input"
-                        class="w-11 h-11 rounded-xl flex items-center justify-center text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 active:scale-95 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-                    >
-                        <svg id="mic-icon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
-                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-                            <line x1="12" x2="12" y1="19" y2="22"/>
-                        </svg>
-                    </button>
+                    <div class="flex items-center gap-1.5">
+                        <!-- Preview Toggle -->
+                        <button type="button" id="peek" title="Preview" aria-label="Toggle preview" aria-pressed="false" class="w-11 h-11 rounded-xl flex items-center justify-center text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 active:scale-95 aria-pressed:bg-indigo-100 aria-pressed:text-indigo-700 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
 
-                    <!-- Enter / Send Button -->
-                    <button 
-                        type="button" 
-                        id="send-btn" 
-                        title="Add Card (Enter)"
-                        aria-label="Submit note card"
-                        class="h-11 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 disabled:opacity-40 disabled:pointer-events-none text-white font-medium text-sm flex items-center justify-center gap-1.5 shadow-sm shadow-indigo-200 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1"
-                    >
-                        <span class="hidden sm:inline">Enter</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="22" y1="2" x2="11" y2="13"></line>
-                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                        </svg>
-                    </button>
+                        <!-- Voice Input Button -->
+                        <button 
+                            type="button" 
+                            id="voice-btn" 
+                            title="Voice Input"
+                            aria-label="Toggle voice input"
+                            aria-pressed="false"
+                            class="w-11 h-11 rounded-xl flex items-center justify-center text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 active:scale-95 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                        >
+                            <svg id="mic-icon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                                <line x1="12" x2="12" y1="19" y2="22"/>
+                            </svg>
+                        </button>
 
-                </div>
-            </div>
-   <footer id="bottom-input-footer" class="fixed bottom-0 inset-x-0 z-30 bg-gradient-to-t from-slate-50 via-slate-50/95 to-transparent pt-5 pb-4 sm:pb-6 px-4 sm:px-6 transition-[bottom] duration-100 ease-out">
-        <div class="max-w-3xl mx-auto">
-            
-            <!-- Live Voice Status Pill -->
-            <div id="voice-indicator" class="hidden mb-2.5 flex items-center justify-between bg-red-50 border border-red-200 text-red-700 px-3.5 py-2 rounded-xl text-xs font-medium shadow-sm">
-                <div class="flex items-center gap-2">
-                    <span class="relative flex h-2.5 w-2.5">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-600"></span>
-                    </span>
-                    <span id="voice-status-label">Listening... Speak into your microphone</span>
-                </div>
-                <button type="button" id="stop-voice-link" class="underline hover:text-red-900 font-semibold ml-3">
-                    Stop
-                </button>
-            </div>
-
-            <!-- Enlarged Input Container -->
-            <div class="bg-white rounded-3xl shadow-lg shadow-slate-200/80 border border-slate-200/90 focus-within:border-indigo-500 focus-within:ring-4 focus-within:ring-indigo-500/10 transition-all duration-200 p-2.5 sm:p-3 flex items-end gap-2.5">
-                
-                <!-- Larger Multi-line Textarea -->
-                <textarea 
-                    id="note-input" 
-                    rows="2" 
-                    placeholder="Write a note or use voice input" 
-                    class="flex-1 min-h-[64px] max-h-[320px] py-3 px-3.5 bg-transparent text-slate-800 placeholder-slate-400 text-base resize-none focus:outline-none leading-relaxed"
-                    aria-label="Note text input"
-                ></textarea>
-
-                <!-- Action Buttons Wrapper -->
-                <div class="flex items-center gap-2 pb-1 shrink-0">
-                    
-                    <!-- Voice Input Button -->
-                    <button 
-                        type="button" 
-                        id="voice-btn" 
-                        title="Voice Input"
-                        aria-label="Toggle voice input"
-                        class="w-12 h-12 rounded-2xl flex items-center justify-center text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 active:scale-95 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
-                    >
-                        <svg id="mic-icon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
-                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-                            <line x1="12" x2="12" y1="19" y2="22"/>
-                        </svg>
-                    </button>
-
-                    <!-- Enter / Send Button -->
-                    <button 
-                        type="button" 
-                        id="send-btn" 
-                        title="Add Card (Enter)"
-                        aria-label="Submit note card"
-                        class="h-12 px-4 sm:px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 disabled:opacity-40 disabled:pointer-events-none text-white font-medium text-sm sm:text-base flex items-center justify-center gap-1.5 shadow-sm shadow-indigo-200 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1"
-                    >
-                        <span class="hidden sm:inline">Enter</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="22" y1="2" x2="11" y2="13"></line>
-                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                        </svg>
-                    </button>
-
+                        <!-- Save Button -->
+                        <button 
+                            type="button" 
+                            id="send-btn" 
+                            title="Add Card"
+                            aria-label="Submit note card"
+                            class="h-11 px-4 sm:px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 disabled:opacity-40 disabled:pointer-events-none text-white font-medium text-sm sm:text-base flex items-center justify-center gap-1.5 shadow-sm shadow-indigo-200 transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1"
+                        >
+                            <span>Save</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
     </footer>
-    <!-- Application Script -->
+
     <script>
-        /**
-         * QuickNote Web Application
-         * Features: IndexedDB Persistence, Web Speech API Dictation, Auto-expanding Textarea, Responsive Card UI
-         */
+const $ = id => document.getElementById(id);
+const input = $('note-input'), list = $('cards-list'), preview = $('preview');
 
-        // ==========================================
-        // 1. IndexedDB Storage Layer
-        // ==========================================
-        const DB_NAME = 'QuickNoteCardsDB';
-        const DB_VERSION = 1;
-        const STORE_NAME = 'cards';
+function toast(message) {
+  const t = document.createElement('div');
+  t.className = 'pointer-events-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg border bg-slate-800 text-white border-slate-700 animate-card-in text-center';
+  t.textContent = message;
+  $('toast-container').append(t);
+  setTimeout(() => {
+    t.classList.replace('animate-card-in', 'animate-card-out');
+    setTimeout(() => t.remove(), 200);
+  }, 2800);
+}
 
-        class CardDatabase {
-            constructor() {
-                this.db = null;
-            }
+/* SHA-256: JS fallback + Web Crypto Promise */
+function sha256js(bytes) {
+  const primes = [];
+  for (let n = 2; primes.length < 64; n++) if (primes.every(p => n % p)) primes.push(n);
+  const frac = x => ((x % 1) * 2 ** 32) >>> 0;
+  const K = primes.map(p => frac(Math.cbrt(p))), H = primes.slice(0, 8).map(p => frac(Math.sqrt(p)));
+  const rot = (x, n) => (x >>> n) | (x << (32 - n));
+  const len = ((bytes.length + 72) >> 6) << 6, data = new Uint8Array(len), view = new DataView(data.buffer);
+  data.set(bytes); data[bytes.length] = 0x80;
+  view.setUint32(len - 8, Math.floor(bytes.length / 2 ** 29)); view.setUint32(len - 4, (bytes.length << 3) >>> 0);
+  const w = new Uint32Array(64);
+  for (let o = 0; o < len; o += 64) {
+    for (let i = 0; i < 64; i++) {
+      if (i < 16) w[i] = view.getUint32(o + i * 4);
+      else {
+        const a = w[i - 15], b = w[i - 2];
+        w[i] = w[i - 16] + (rot(a, 7) ^ rot(a, 18) ^ (a >>> 3)) + w[i - 7] + (rot(b, 17) ^ rot(b, 19) ^ (b >>> 10));
+      }
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) >>> 0;
+      const t2 = ((rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    [a, b, c, d, e, f, g, h].forEach((v, i) => H[i] = (H[i] + v) >>> 0);
+  }
+  return H.map(v => v.toString(16).padStart(8, '0')).join('');
+}
 
-            /**
-             * Opens and initializes the IndexedDB database
-             */
-            async init() {
-                return new Promise((resolve, reject) => {
-                    if (!('indexedDB' in window)) {
-                        reject(new Error('IndexedDB is not supported in this browser.'));
-                        return;
-                    }
+function sha256(text) {
+  const bytes = new TextEncoder().encode(text);
+  if (!window.crypto?.subtle) {
+    return Promise.resolve(sha256js(bytes));
+  }
+  return crypto.subtle.digest('SHA-256', bytes)
+    .then(buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join(''))
+    .catch(() => sha256js(bytes));
+}
 
-                    const request = indexedDB.open(DB_NAME, DB_VERSION);
+/* Storage: IndexedDB with automatic localStorage fallback */
+let dbPromise = null;
+let useFallbackStorage = false;
+const FALLBACK_KEY = 'QuickNoteCardsFallback';
 
-                    request.onupgradeneeded = (event) => {
-                        const db = event.target.result;
-                        if (!db.objectStoreNames.contains(STORE_NAME)) {
-                            const objectStore = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-                            objectStore.createIndex('createdAt', 'createdAt', { unique: false });
-                        }
-                    };
+function getFallbackCards() {
+  try { return JSON.parse(localStorage.getItem(FALLBACK_KEY) || '[]'); }
+  catch { return []; }
+}
 
-                    request.onsuccess = (event) => {
-                        this.db = event.target.result;
-                        resolve(this.db);
-                    };
+function setFallbackCards(cards) {
+  try { localStorage.setItem(FALLBACK_KEY, JSON.stringify(cards)); }
+  catch (e) { console.error(e); }
+}
 
-                    request.onerror = (event) => {
-                        reject(event.target.error || new Error('Failed to open IndexedDB.'));
-                    };
-                });
-            }
+function openDB() {
+  if (useFallbackStorage) return Promise.reject(new Error('Using fallback'));
+  return dbPromise ||= new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error('IndexedDB unsupported'));
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (!settled) { settled = true; dbPromise = null; reject(new Error('IndexedDB timeout')); }
+    }, 2000);
+    const req = indexedDB.open('QuickNoteCardsDB', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('cards', { keyPath: 'id' }).createIndex('createdAt', 'createdAt');
+    req.onsuccess = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      const db = req.result;
+      db.onversionchange = () => { db.close(); dbPromise = null; };
+      db.onclose = () => dbPromise = null;
+      resolve(db);
+    };
+    req.onerror = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      dbPromise = null;
+      reject(req.error);
+    };
+    req.onblocked = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      dbPromise = null;
+      reject(new Error('IndexedDB blocked'));
+    };
+  });
+}
 
-            /**
-             * Adds a new card record to IndexedDB
-             * @param {Object} cardObj - { id, text, createdAt }
-             */
-            async addCard(cardObj) {
-                return new Promise((resolve, reject) => {
-                    if (!this.db) return reject(new Error('Database not initialized.'));
-                    const transaction = this.db.transaction([STORE_NAME], 'readwrite');
-                    const store = transaction.objectStore(STORE_NAME);
-                    const request = store.add(cardObj);
+function tx(mode, work) {
+  return openDB().then(db => new Promise((resolve, reject) => {
+    const t = db.transaction('cards', mode);
+    let result;
+    t.oncomplete = () => resolve(result);
+    t.onabort = () => reject(t.error || new Error('Transaction aborted'));
+    t.onerror = () => reject(t.error || new Error('Transaction error'));
+    work(t.objectStore('cards'), value => result = value);
+  }));
+}
 
-                    request.onsuccess = () => resolve(cardObj);
-                    request.onerror = (e) => reject(e.target.error);
-                });
-            }
+function getAll() {
+  if (useFallbackStorage) return Promise.resolve(getFallbackCards());
+  return tx('readonly', (s, done) => s.getAll().onsuccess = e => done(e.target.result)).catch(() => {
+    useFallbackStorage = true;
+    return getFallbackCards();
+  });
+}
 
-            /**
-             * Retrieves all cards sorted chronologically (oldest to newest)
-             */
-            async getAllCards() {
-                return new Promise((resolve, reject) => {
-                    if (!this.db) return reject(new Error('Database not initialized.'));
-                    const transaction = this.db.transaction([STORE_NAME], 'readonly');
-                    const store = transaction.objectStore(STORE_NAME);
-                    const request = store.getAll();
+function putCard(card) {
+  if (useFallbackStorage) {
+    const cards = getFallbackCards();
+    const idx = cards.findIndex(c => c.id === card.id);
+    if (idx >= 0) cards[idx] = card;
+    else cards.push(card);
+    setFallbackCards(cards);
+    return Promise.resolve();
+  }
+  return tx('readwrite', store => store.put(card)).catch(() => {
+    useFallbackStorage = true;
+    const cards = getFallbackCards();
+    const idx = cards.findIndex(c => c.id === card.id);
+    if (idx >= 0) cards[idx] = card;
+    else cards.push(card);
+    setFallbackCards(cards);
+  });
+}
 
-                    request.onsuccess = () => {
-                        const results = request.result || [];
-                        results.sort((a, b) => a.createdAt - b.createdAt);
-                        resolve(results);
-                    };
-                    request.onerror = (e) => reject(e.target.error);
-                });
-            }
+function deleteCard(id) {
+  if (useFallbackStorage) {
+    setFallbackCards(getFallbackCards().filter(c => c.id !== id));
+    return Promise.resolve();
+  }
+  return tx('readwrite', s => s.delete(id)).catch(() => {
+    useFallbackStorage = true;
+    setFallbackCards(getFallbackCards().filter(c => c.id !== id));
+  });
+}
 
-            /**
-             * Deletes a card record by ID
-             * @param {string} id
-             */
-            async deleteCard(id) {
-                return new Promise((resolve, reject) => {
-                    if (!this.db) return reject(new Error('Database not initialized.'));
-                    const transaction = this.db.transaction([STORE_NAME], 'readwrite');
-                    const store = transaction.objectStore(STORE_NAME);
-                    const request = store.delete(id);
+/* Markdown + KaTeX */
+function mathExt(name, level, regex, display) {
+  return {
+    name, level,
+    start: src => src.match(/\$|\\\(|\\\[/)?.index,
+    tokenizer(src) { const m = regex.exec(src); if (m) return { type: name, raw: m[0], tex: m[1] ?? m[2] }; },
+    renderer: t => {
+      const html = katex.renderToString(t.tex.trim(), { displayMode: display, throwOnError: false });
+      return display ? `<div class="math-block">${html}</div>` : html;
+    }
+  };
+}
+if (window.marked && window.katex) marked.use({ breaks: true, extensions: [
+  mathExt('blockMath', 'block', /^(?:\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\])(?:\n|$)/, true),
+  mathExt('displayInline', 'inline', /^(?:\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\])/, true),
+  mathExt('inlineMath', 'inline', /^(?:\$(?![\s$])((?:\\.|[^$\\\n])+?)(?<!\s)\$(?!\d)|\\\(([\s\S]+?)\\\))/, false)
+]});
 
-                    request.onsuccess = () => resolve(true);
-                    request.onerror = (e) => reject(e.target.error);
-                });
-            }
-        }
+const LATEX_BASE = 'https://cdn.jsdelivr.net/npm/latex.js@0.12.6/dist/';
+let latexLoad = null;
+function loadLatex() {
+  return latexLoad ||= new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = LATEX_BASE + 'latex.js';
+    s.onload = resolve;
+    s.onerror = () => { latexLoad = null; s.remove(); reject(new Error('latex.js did not load')); };
+    document.head.append(s);
+  });
+}
 
-        // ==========================================
-        // 2. DOM Elements & State
-        // ==========================================
-        const db = new CardDatabase();
-        const noteInput = document.getElementById('note-input');
-        const sendBtn = document.getElementById('send-btn');
-        const voiceBtn = document.getElementById('voice-btn');
-        const stopVoiceLink = document.getElementById('stop-voice-link');
-        const voiceIndicator = document.getElementById('voice-indicator');
-        const voiceStatusLabel = document.getElementById('voice-status-label');
-        const cardsList = document.getElementById('cards-list');
-        const emptyState = document.getElementById('empty-state');
-        const cardCounter = document.getElementById('card-counter');
-        const dbStatusText = document.getElementById('db-status-text');
-        const mainScrollArea = document.getElementById('main-scroll-area');
-        const toastContainer = document.getElementById('toast-container');
+function render(el, text) {
+  const isDoc = /^\s*\\(documentclass|begin\{document\})/.test(text);
+  el.style.whiteSpace = '';
+  if (isDoc) {
+    return loadLatex().then(() => {
+      const generator = new latexjs.HtmlGenerator({ hyphenate: false });
+      const doc = latexjs.parse(text, { generator }).htmlDocument(LATEX_BASE);
+      const frame = document.createElement('iframe');
+      frame.setAttribute('sandbox', 'allow-same-origin');
+      frame.title = 'LaTeX document';
+      frame.onload = () => frame.style.height = frame.contentDocument.documentElement.scrollHeight + 'px';
+      frame.srcdoc = doc.documentElement.outerHTML;
+      el.replaceChildren(frame);
+    }).catch(err => {
+      el.style.whiteSpace = 'pre-wrap';
+      el.textContent = text;
+      el.title = 'Shown as plain text: ' + err.message;
+    });
+  }
+  try {
+    el.innerHTML = DOMPurify.sanitize(marked.parse(text), { ADD_TAGS: ['semantics', 'annotation'], FORBID_TAGS: ['style', 'form'] });
+    el.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+  } catch (err) {
+    el.style.whiteSpace = 'pre-wrap';
+    el.textContent = text;
+    el.title = 'Shown as plain text: ' + err.message;
+  }
+  return Promise.resolve();
+}
 
-        let cardCount = 0;
-        let isListening = false;
-        let recognition = null;
-        let baseTextBeforeSpeech = '';
+/* Cards */
+function button(label, onclick, cls = 'py-1.5 px-2.5 rounded-lg bg-slate-100/80 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 active:scale-95 transition-all') {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = label; b.onclick = onclick; b.className = cls;
+  return b;
+}
 
-        // ==========================================
-        // 3. UI Helper Functions
-        // ==========================================
+function fallbackCopy(text, what) {
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.readOnly = true;
+  area.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.append(area);
+  area.select();
+  area.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
+  area.remove();
+  if (!ok) return toast('Copy failed. Clipboard blocked.');
+  toast(what + ' copied');
+}
 
-        /**
-         * Displays a non-blocking toast notification
-         */
-        function showToast(message, type = 'info') {
-            const toast = document.createElement('div');
-            const colors = {
-                info: 'bg-slate-800 text-white border-slate-700',
-                error: 'bg-red-600 text-white border-red-500',
-                warning: 'bg-amber-600 text-white border-amber-500'
-            };
+function copy(text, what) {
+  if (!text) return;
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => toast(what + ' copied'))
+      .catch(() => fallbackCopy(text, what));
+  } else {
+    fallbackCopy(text, what);
+  }
+}
 
-            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium shadow-lg border flex items-center gap-2 animate-card-in ${colors[type] || colors.info}`;
-            toast.textContent = message;
-            toastContainer.appendChild(toast);
+/* Synchronously builds and appends card immediately; updates hash badge asynchronously */
+function createCardElement(card, animate = false) {
+  const el = document.createElement('article');
+  const body = document.createElement('div');
+  const meta = document.createElement('div');
 
-            setTimeout(() => {
-                toast.classList.replace('animate-card-in', 'animate-card-out');
-                setTimeout(() => toast.remove(), 250);
-            }, 3500);
-        }
+  el.dataset.id = card.id;
+  el.className = 'group bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-slate-300/90 transition-all duration-200 flex flex-col gap-2.5' + (animate ? ' animate-card-in' : '');
+  body.className = 'body text-slate-800 text-[15px] sm:text-base leading-relaxed break-words overflow-x-auto';
+  meta.className = 'pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 font-medium';
 
-        /**
-         * Auto-resizes the textarea height based on content
-         */
-        function adjustTextareaHeight() {
-            noteInput.style.height = 'auto';
-            noteInput.style.height = Math.min(noteInput.scrollHeight, 160) + 'px';
-            updateSendButtonState();
-        }
-
-        /**
-         * Enables or disables the Enter button depending on whether input has non-whitespace text
-         */
-        function updateSendButtonState() {
-            const hasText = noteInput.value.trim().length > 0;
-            sendBtn.disabled = !hasText;
-        }
-
-        /**
-         * Updates the card counter badge and toggles empty-state visibility
-         */
-        function updateEmptyAndCounterState() {
-            cardCounter.textContent = `${cardCount} ${cardCount === 1 ? 'card' : 'cards'}`;
-            if (cardCount === 0) {
-                emptyState.classList.remove('hidden');
-                emptyState.classList.add('flex');
-            } else {
-                emptyState.classList.add('hidden');
-                emptyState.classList.remove('flex');
-            }
-        }
-
-        /**
-         * Formats a Unix timestamp into a clean, readable date/time string
-         */
-        function formatTimestamp(timestamp) {
-            const date = new Date(timestamp);
-            return new Intl.DateTimeFormat(undefined, {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric',
-                hour: 'numeric',
-                minute: '2-digit'
-            }).format(date);
-        }
-
-        /**
-         * Creates and appends a Card DOM element to the display area
-         */
-        function renderCardElement(cardObj, animate = true) {
-            const cardEl = document.createElement('article');
-            cardEl.id = `card-${cardObj.id}`;
-            cardEl.className = `group bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-sm hover:shadow-md hover:border-slate-300/90 transition-all duration-200 flex items-start justify-between gap-4 ${animate ? 'animate-card-in' : ''}`;
-
-            // Left content wrapper (Text + Timestamp)
-            const contentDiv = document.createElement('div');
-            contentDiv.className = 'flex-1 min-w-0';
-
-            const textP = document.createElement('p');
-            textP.className = 'text-slate-800 text-sm sm:text-base leading-relaxed whitespace-pre-wrap break-words';
-            textP.textContent = cardObj.text; // Safe XSS-free insertion
-
-            const metaDiv = document.createElement('div');
-            metaDiv.className = 'mt-2.5 flex items-center gap-2 text-xs text-slate-400 font-medium';
-            metaDiv.innerHTML = `
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  const leftMeta = document.createElement('div');
+  leftMeta.className = 'flex items-center gap-1.5';
+  leftMeta.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"/>
                     <polyline points="12 6 12 12 16 14"/>
-                </svg>
-                <time datetime="${new Date(cardObj.createdAt).toISOString()}">${formatTimestamp(cardObj.createdAt)}</time>
-            `;
+                </svg>`;
 
-            contentDiv.appendChild(textP);
-            contentDiv.appendChild(metaDiv);
+  const text = String(card.text ?? '');
+  const time = document.createElement('span');
+  time.textContent = new Date(card.createdAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+  leftMeta.append(time);
 
-            // Right Delete Button
-            const deleteBtn = document.createElement('button');
-            deleteBtn.type = 'button';
-            deleteBtn.title = 'Delete card';
-            deleteBtn.setAttribute('aria-label', 'Delete card');
-            deleteBtn.className = 'shrink-0 p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500/30 transition-colors duration-150 sm:opacity-70 sm:group-hover:opacity-100';
-            deleteBtn.innerHTML = `
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  const actions = document.createElement('div');
+  actions.className = 'flex items-center gap-1.5';
+
+  // Show "..." before hash completes, and show hash without tick once computed
+  const hashBtn = button(card.hash ? card.hash.slice(0, 8) : '...', () => {
+    if (card.hash) copy(card.hash, 'SHA-256');
+  });
+  hashBtn.classList.add('font-mono');
+  if (card.hash) hashBtn.title = 'SHA-256: ' + card.hash;
+
+  const copyBtn = button('Copy', () => copy(text, 'Text'));
+
+  let confirmTimer = null;
+  let armed = false;
+  const delBtn = document.createElement('button');
+  delBtn.type = 'button';
+  delBtn.title = 'Delete card';
+  delBtn.setAttribute('aria-label', 'Delete card');
+  const trashSVG = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M3 6h18"/>
                     <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
                     <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
-                    <line x1="10" x2="10" y1="11" y2="17"/>
-                    <line x1="14" x2="14" y1="11" y2="17"/>
-                </svg>
-            `;
+                </svg>`;
+  delBtn.innerHTML = trashSVG;
+  delBtn.className = 'min-w-[36px] h-8 px-2 rounded-lg flex items-center justify-center gap-1 text-slate-400 hover:text-red-600 hover:bg-red-50 active:scale-95 transition-all';
 
-            deleteBtn.addEventListener('click', () => handleDeleteCard(cardObj.id, cardEl));
+  delBtn.onclick = () => {
+    if (!armed) {
+      armed = true;
+      delBtn.className = 'h-8 px-2.5 rounded-lg flex items-center justify-center bg-red-600 text-white font-semibold text-xs shadow-sm active:scale-95 transition-all';
+      delBtn.textContent = 'Delete?';
+      confirmTimer = setTimeout(() => {
+        armed = false;
+        delBtn.className = 'min-w-[36px] h-8 px-2 rounded-lg flex items-center justify-center gap-1 text-slate-400 hover:text-red-600 hover:bg-red-50 active:scale-95 transition-all';
+        delBtn.innerHTML = trashSVG;
+      }, 3000);
+      return;
+    }
+    clearTimeout(confirmTimer);
+    el.classList.add('animate-card-out');
+    setTimeout(() => {
+      el.remove();
+      updateCount();
+    }, 180);
+    deleteCard(card.id)
+      .then(() => channel?.postMessage(1))
+      .catch(err => {
+        console.error(err);
+        toast('Could not remove from storage');
+      });
+  };
 
-            cardEl.appendChild(contentDiv);
-            cardEl.appendChild(deleteBtn);
-            cardsList.appendChild(cardEl);
-        }
+  actions.append(hashBtn, copyBtn, delBtn);
+  meta.append(leftMeta, actions);
+  el.append(body, meta);
+  list.append(el);
 
-        /**
-         * Scrolls the main container smoothly to the newest card at the bottom
-         */
-        function scrollToBottom() {
-            requestAnimationFrame(() => {
-                mainScrollArea.scrollTop = mainScrollArea.scrollHeight;
-            });
-        }
+  const renderPromise = render(body, text);
 
-        // ==========================================
-        // 4. Card Creation & Deletion Handlers
-        // ==========================================
+  return { el, hashBtn, renderPromise };
+}
 
-        /**
-         * Handles submitting the textarea text into a card & IndexedDB
-         */
-        async function handleCreateCard() {
-            const rawText = noteInput.value;
-            const trimmedText = rawText.trim();
+function updateCount() {
+  const n = list.children.length;
+  $('card-counter').textContent = n + (n === 1 ? ' card' : ' cards');
+  $('empty-state').classList.toggle('hidden', n > 0);
+  $('empty-state').classList.toggle('flex', n === 0);
+}
 
-            if (!trimmedText) return;
+const toBottom = () => requestAnimationFrame(() => {
+  const scroller = $('main-scroll-area');
+  scroller.scrollTop = scroller.scrollHeight;
+});
 
-            // Stop active speech recognition cleanly if running during submit
-            if (isListening && recognition) {
-                recognition.stop();
-            }
-
-            // Immediately clear textarea as required
-            noteInput.value = '';
-            baseTextBeforeSpeech = '';
-            adjustTextareaHeight();
-            noteInput.focus();
-
-            const newCard = {
-                id: typeof crypto !== 'undefined' && crypto.randomUUID 
-                    ? crypto.randomUUID() 
-                    : `card_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
-                text: trimmedText,
-                createdAt: Date.now()
-            };
-
-            try {
-                dbStatusText.textContent = 'Saving...';
-                await db.addCard(newCard);
-                dbStatusText.textContent = 'Synced';
-
-                renderCardElement(newCard, true);
-                cardCount++;
-                updateEmptyAndCounterState();
-                scrollToBottom();
-            } catch (error) {
-                console.error('Failed to save card to IndexedDB:', error);
-                dbStatusText.textContent = 'Error';
-                showToast('Could not save note to IndexedDB.', 'error');
-            }
-        }
-
-        /**
-         * Handles removing a card from UI and IndexedDB
-         */
-        async function handleDeleteCard(id, cardElement) {
-            try {
-                dbStatusText.textContent = 'Deleting...';
-                await db.deleteCard(id);
-                dbStatusText.textContent = 'Synced';
-
-                cardElement.classList.add('animate-card-out');
-                setTimeout(() => {
-                    cardElement.remove();
-                    cardCount = Math.max(0, cardCount - 1);
-                    updateEmptyAndCounterState();
-                }, 220);
-            } catch (error) {
-                console.error('Failed to delete card from IndexedDB:', error);
-                dbStatusText.textContent = 'Error';
-                showToast('Failed to delete card from database.', 'error');
-            }
-        }
-
-        // ==========================================
-        // 5. Web Speech API (Voice Input)
-        // ==========================================
-        function initSpeechRecognition() {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-            if (!SpeechRecognition) {
-                // Graceful fallback when browser does not support SpeechRecognition
-                voiceBtn.classList.add('opacity-50');
-                voiceBtn.title = 'Voice input not supported in this browser';
-                voiceBtn.addEventListener('click', () => {
-                    showToast('Voice input is not supported in this browser. Try Chrome, Edge, or Safari.', 'warning');
-                });
-                return;
-            }
-
-            recognition = new SpeechRecognition();
-            recognition.continuous = true;
-            recognition.interimResults = true;
-            recognition.lang = navigator.language || 'en-US';
-
-            recognition.onstart = () => {
-                isListening = true;
-                baseTextBeforeSpeech = noteInput.value;
-                if (baseTextBeforeSpeech && !baseTextBeforeSpeech.endsWith(' ') && !baseTextBeforeSpeech.endsWith('\n')) {
-                    baseTextBeforeSpeech += ' ';
-                }
-
-                // Update UI to active listening state
-                voiceBtn.classList.remove('text-slate-500', 'hover:text-indigo-600', 'hover:bg-indigo-50');
-                voiceBtn.classList.add('bg-red-500', 'text-white', 'animate-pulse-ring');
-                voiceIndicator.classList.remove('hidden');
-                voiceStatusLabel.textContent = 'Listening... Speak clearly into your microphone';
-            };
-
-            recognition.onresult = (event) => {
-                let finalTranscript = '';
-                let interimTranscript = '';
-
-                for (let i = event.resultIndex; i < event.results.length; ++i) {
-                    const transcript = event.results[i][0].transcript;
-                    if (event.results[i].isFinal) {
-                        finalTranscript += transcript;
-                    } else {
-                        interimTranscript += transcript;
-                    }
-                }
-
-                if (finalTranscript) {
-                    baseTextBeforeSpeech += finalTranscript;
-                }
-
-                noteInput.value = baseTextBeforeSpeech + interimTranscript;
-                adjustTextareaHeight();
-            };
-
-            recognition.onerror = (event) => {
-                console.warn('Speech recognition error:', event.error);
-                if (event.error === 'not-allowed') {
-                    showToast('Microphone permission denied. Please allow microphone access.', 'error');
-                } else if (event.error === 'no-speech') {
-                    showToast('No speech detected. Please try again.', 'info');
-                } else if (event.error !== 'aborted') {
-                    showToast(`Voice input error: ${event.error}`, 'error');
-                }
-                stopListeningUI();
-            };
-
-            recognition.onend = () => {
-                stopListeningUI();
-            };
-
-            voiceBtn.addEventListener('click', () => {
-                if (isListening) {
-                    recognition.stop();
-                } else {
-                    try {
-                        recognition.start();
-                    } catch (err) {
-                        console.error('Recognition start failed:', err);
-                    }
-                }
-            });
-
-            stopVoiceLink.addEventListener('click', () => {
-                if (isListening && recognition) {
-                    recognition.stop();
-                }
-            });
-        }
-
-        function stopListeningUI() {
-            isListening = false;
-            voiceBtn.classList.remove('bg-red-500', 'text-white', 'animate-pulse-ring');
-            voiceBtn.classList.add('text-slate-500', 'hover:text-indigo-600', 'hover:bg-indigo-50');
-            voiceIndicator.classList.add('hidden');
-        }
-
-        // ==========================================
-        // 6. Event Listeners & Initialization
-        // ==========================================
-
-        // Textarea input resizing & button state
-        noteInput.addEventListener('input', adjustTextareaHeight);
-
-        // Enter to submit, Shift+Enter for newline
-        noteInput.addEventListener('keydown', (event) => {
-            if (event.key === 'Enter' && !event.shiftKey) {
-                event.preventDefault();
-                handleCreateCard();
-            }
+function readCards() {
+  return getAll()
+    .then(cards => {
+      list.replaceChildren();
+      cards.sort((a, b) => a.createdAt - b.createdAt);
+      const renders = cards.map(c => {
+        const ui = createCardElement(c, false);
+        sha256(String(c.text ?? '')).then(actual => {
+          if (!c.hash) {
+            c.hash = actual;
+            ui.hashBtn.textContent = actual.slice(0, 8);
+            ui.hashBtn.title = 'SHA-256: ' + actual;
+            putCard(c);
+          } else {
+            const ok = c.hash === actual;
+            ui.hashBtn.textContent = ok ? actual.slice(0, 8) : '⚠ Mismatch';
+            ui.hashBtn.title = ok ? 'SHA-256: ' + c.hash : 'Text no longer matches its saved hash';
+            if (!ok) ui.hashBtn.classList.add('text-red-600', 'bg-red-50');
+          }
         });
+        return ui.renderPromise;
+      });
+      updateCount();
+      toBottom();
+      return Promise.all(renders);
+    })
+    .then(() => {
+      toBottom();
+      $('db-status-text').textContent = useFallbackStorage ? 'Local' : 'Synced';
+      $('db-status-dot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+    })
+    .catch(err => {
+      console.error(err);
+      $('db-status-text').textContent = 'Offline';
+      $('db-status-dot').className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
+    });
+}
 
-        // Send button click
-        sendBtn.addEventListener('click', handleCreateCard);
+let loading = Promise.resolve();
+const load = () => {
+  loading = loading.then(readCards).catch(() => {});
+  return loading;
+};
 
-        // Initialize app on load
-        window.addEventListener('DOMContentLoaded', async () => {
-            updateSendButtonState();
-            initSpeechRecognition();
+const channel = window.BroadcastChannel ? new BroadcastChannel('quicknote') : null;
+if (channel) channel.onmessage = load;
 
-            try {
-                await db.init();
-                const savedCards = await db.getAllCards();
+/* Instant UI append -> Background hash computation -> Background DB save */
+function save() {
+  const raw = input.value;
+  const text = raw.replace(/^\s*\n/, '').trimEnd();
+  if (!text.trim()) return;
 
-                savedCards.forEach(card => renderCardElement(card, false));
-                cardCount = savedCards.length;
-                updateEmptyAndCounterState();
+  stopVoice();
 
-                if (cardCount > 0) {
-                    scrollToBottom();
-                }
-            } catch (error) {
-                console.error('Initialization error:', error);
-                dbStatusText.textContent = 'Offline';
-                showToast('IndexedDB unavailable. Notes will not persist across reloads.', 'error');
-                updateEmptyAndCounterState();
-            }
-        });
+  // 1. Clear input & update UI immediately
+  input.value = '';
+  refresh();
+
+  const card = {
+    id: window.crypto?.randomUUID?.() ?? `card_${Date.now()}_${Math.random().toString(36).slice(2)}`,
+    text,
+    createdAt: Date.now(),
+    hash: ''
+  };
+
+  // 2. Append card to DOM ASAP with "..." hash placeholder
+  const ui = createCardElement(card, true);
+  updateCount();
+  toBottom();
+  ui.renderPromise.then(toBottom);
+
+  // 3. Compute SHA-256 hash & persist to storage in the background
+  $('db-status-text').textContent = 'Saving...';
+  $('db-status-dot').className = 'w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse';
+
+  setTimeout(() => {
+    sha256(text)
+      .then(hash => {
+        card.hash = hash;
+        ui.hashBtn.textContent = hash.slice(0, 8);
+        ui.hashBtn.title = 'SHA-256: ' + hash;
+        return putCard(card);
+      })
+      .then(() => {
+        $('db-status-text').textContent = useFallbackStorage ? 'Local' : 'Synced';
+        $('db-status-dot').className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+        channel?.postMessage(1);
+      })
+      .catch(err => {
+        console.error(err);
+        $('db-status-text').textContent = 'Save failed';$('db-status-dot').className = 'w-1.5 h-1.5 rounded-full bg-red-500';
+        toast('Background save failed');
+      });
+  }, 0);
+}
+
+/* Export Support (JSON & Markdown) */
+const exportBtn = $('export-btn');
+const exportMenu = $('export-menu');
+
+function closeExportMenu() {
+  exportMenu.classList.add('hidden');
+  exportBtn.setAttribute('aria-expanded', 'false');
+}
+
+exportBtn.onclick = e => {
+  e.stopPropagation();
+  const isHidden = exportMenu.classList.toggle('hidden');
+  exportBtn.setAttribute('aria-expanded', String(!isHidden));
+};
+
+document.addEventListener('click', e => {
+  if (!exportMenu.contains(e.target) && e.target !== exportBtn) {
+    closeExportMenu();
+  }
+});
+
+function triggerDownload(content, filename, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportCards(format) {
+  closeExportMenu();
+  getAll().then(cards => {
+    if (!cards.length) return toast('No cards to export');
+    cards.sort((a, b) => a.createdAt - b.createdAt);
+    const stamp = new Date().toISOString().slice(0, 10);
+
+    if (format === 'json') {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        count: cards.length,
+        cards
+      };
+      triggerDownload(JSON.stringify(payload, null, 2), `quicknote-${stamp}.json`, 'application/json');
+      toast('Exported ' + cards.length + ' cards as JSON');
+    } else {
+      const md = cards.map(c => {
+        const dt = new Date(c.createdAt).toLocaleString();
+        const hashLine = c.hash ? ` \`${c.hash.slice(0, 8)}\`` : '';
+        return `### ${dt}${hashLine}\n\n${c.text}`;
+      }).join('\n\n---\n\n');
+      triggerDownload(md + '\n', `quicknote-${stamp}.md`, 'text/markdown;charset=utf-8');
+      toast('Exported ' + cards.length + ' cards as Markdown');
+    }
+  }).catch(() => toast('Export failed'));
+}
+
+$('export-json').onclick = () => exportCards('json');$('export-md').onclick = () => exportCards('md');
+
+let previewTimer;
+function refresh() {
+  input.style.height = 'auto';
+  input.style.height = input.scrollHeight + 'px';
+  $('send-btn').disabled = !input.value.trim();
+  try { sessionStorage.setItem('draft', input.value); } catch {}
+  clearTimeout(previewTimer);
+  if (!preview.classList.contains('hidden')) {
+    previewTimer = setTimeout(() => render(preview, input.value), 250);
+  }
+}
+
+input.oninput = refresh;
+input.onkeydown = e => {
+  if (e.key !== 'Enter' || e.isComposing) return;
+  const v = input.value.slice(0, input.selectionStart);
+  const openBlock = (v.split('$$').length % 2 === 0) || (v.split('```').length % 2 === 0) || /^\s*\\(documentclass|begin)/.test(v);
+  const touch = matchMedia('(pointer: coarse)').matches;
+  if (e.ctrlKey || e.metaKey || (!e.shiftKey && !openBlock && !touch)) {
+    e.preventDefault();
+    save();
+  }
+};
+
+$('send-btn').onclick = save;
+$('peek').onclick = () => {
+  preview.classList.toggle('hidden');
+  $('peek').setAttribute('aria-pressed', !preview.classList.contains('hidden'));
+  refresh();
+};
+
+/* Voice input */
+let recognition = null, listening = false;
+function setListening(on) {
+  listening = on;
+  $('voice-btn').setAttribute('aria-pressed', on);
+  ['bg-red-500', 'text-white', 'animate-pulse-ring'].forEach(c => $('voice-btn').classList.toggle(c, on));
+  ['text-slate-500', 'hover:text-indigo-600', 'hover:bg-indigo-50'].forEach(c => $('voice-btn').classList.toggle(c, !on));
+  $('voice-indicator').classList.toggle('hidden', !on);
+}
+
+function stopVoice() {
+  if (listening && recognition) {
+    setListening(false);
+    try { recognition.stop(); } catch {}
+  }
+}
+
+$('voice-btn').onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return toast('Voice input is not supported in this browser');
+  if (listening) { stopVoice(); return; }
+
+  const r = recognition = new SR();
+  let committed = input.value && !/\s$/.test(input.value) ? input.value + ' ' : input.value;
+  r.continuous = true;
+  r.interimResults = true;
+  r.lang = navigator.language || 'en-US';
+
+  r.onresult = e => {
+    if (r !== recognition || !listening) return;
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const transcript = e.results[i][0].transcript;
+      if (e.results[i].isFinal) {
+        committed += transcript;
+      } else {
+        interim += transcript;
+      }
+    }
+    input.value = committed + interim;
+    input.scrollTop = input.scrollHeight;
+    refresh();
+  };
+
+  r.onerror = e => {
+    if (e.error !== 'aborted' && e.error !== 'no-speech') {
+      toast('Voice input error: ' + e.error);
+    }
+  };
+
+  r.onend = () => {
+    if (r === recognition) setListening(false);
+  };
+
+  try {
+    r.start();
+    setListening(true);
+  } catch {
+    toast('Could not start the microphone');
+  }
+};
+
+$('stop-voice-link').onclick = stopVoice;
+
+try { input.value = sessionStorage.getItem('draft') || ''; } catch {}
+refresh();
+load();
+
+/* Keep mobile viewport locked when virtual keyboard opens/scrolls */
+function syncViewport() {
+  const v = window.visualViewport;
+  if (!v) return;
+  document.body.style.height = v.scale === 1 ? v.height + 'px' : '';
+  window.scrollTo(0, 0);
+  toBottom();
+}
+window.visualViewport?.addEventListener('resize', syncViewport);
+window.visualViewport?.addEventListener('scroll', syncViewport);
     </script>
 </body>
 </html>
